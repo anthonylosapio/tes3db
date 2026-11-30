@@ -11,6 +11,12 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 public static class SqlQueries
 {
+	public const string table_name_query = @"
+		SELECT name
+		FROM sqlite_master
+		WHERE type = 'table'
+		  AND name NOT LIKE 'sqlite_%'
+		ORDER BY name;";
 	/// <summary>
 	/// Used to populate the search trie with id, name, and type of all searchable objects
 	/// </summary>
@@ -137,6 +143,7 @@ public static class SqlQueries
     /// Returns meta data about the game files used to populate the database
     /// </summary>
     public const string header_query = "SELECT `expansion`, `author`, `description` FROM `header`;";
+
     #region Item List Queries
     public const string expansion_list_query = "SELECT DISTINCT `expansion` FROM `header`";
 
@@ -149,12 +156,14 @@ public static class SqlQueries
 	public const string magic_effect_list_query = "SELECT DISTINCT `id` FROM `magiceffect` ORDER BY `id` ASC";
 	
 	public const string location_list_query = "SELECT DISTINCT `expansion`, `location` FROM `npc` ORDER BY `expansion`, `location`";
+
+	public const string location_flat_query = @"SELECT DISTINCT location FROM npc";
     #endregion
 
     #region Item Inventory Queries
     /* Queries that find objects (npcs, creatures, cells, etc) that hold a specific item */
     public const string npc_inventory_query = """
-		SELECT 
+		SELECT
 			n.id, 
 			n.name, 
 			n.expansion, 
@@ -565,6 +574,7 @@ public static class SqlQueries
 			LEFT JOIN npc ON npc.id = m.owner
 		WHERE reference_id = @id
 		";
+
     #region Dialogue & Topic Queries
     /// <summary>
     /// Parameters @speakerId, @speakerId2, @speakerId3 should all be passed the same value

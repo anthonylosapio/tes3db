@@ -22,12 +22,14 @@ public class ApiServer
             WebRootPath = Path.Combine(AppContext.BaseDirectory, "wwwroot")
         });
         builder.Logging.SetMinimumLevel(verbose ? LogLevel.Information : LogLevel.Warning);
+        builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Debug);
         builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.PropertyNamingPolicy = null);
         builder.Services.AddProblemDetails();
 
         builder.Services.AddSingleton<IDbConnectionFactory>(new SqliteConnectionFactory(dbFilePath));
         builder.Services.AddScoped<ICatalogRepository, CatalogRepository>();
         builder.Services.AddScoped<ICatalogService, CatalogService>();
+        builder.Services.AddScoped<IQueryService, QueryService>();
 
         var app = builder.Build();
 
@@ -126,6 +128,9 @@ public class ApiServer
 
         app.MapGet("/api/topic/{id}", async (ICatalogService service, string id, CancellationToken ct) =>
             TypedResults.Ok(await service.GetTopic(ct, id)));
+
+        app.MapPost("/api/query/{table}", async (IQueryService service, string table, QueryObject request, CancellationToken ct) =>
+            TypedResults.Ok(await service.BuildQueryAsync(table, request, ct)));
 
         Console.WriteLine($"tes3db API listening on http://{host}:{port}  (Ctrl+C to stop)");
         Console.WriteLine($"Try: http://{host}:{port}/");

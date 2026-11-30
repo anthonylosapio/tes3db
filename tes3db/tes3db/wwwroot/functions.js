@@ -29,6 +29,39 @@ async function callServer(url, callback, source = null) {
 	}
 }
 
+async function postToServer(action, json, callback, source = null) {
+	//console.log('action:'+action+' data:'+data);
+	if (source) {
+		toggleLoadingIndicator(source);
+	}
+
+	const url = `/api/query/${action}`;
+	try {
+		const response = await fetch(url, {
+			method: "POST",
+			body: json,
+			headers: {
+				"Content-Type": "application/json"
+			}
+		});
+
+		const text = await response.json();
+
+		if (response.ok) {
+			console.log(`text: ${JSON.stringify(text)}`);
+			return callback(text);
+		} else {
+			console.log(text);
+		}
+	} catch (err) {
+		console.log(err);
+	} finally {
+		if (source) {
+			toggleLoadingIndicator(source);
+		}
+	}
+}
+
 function buildObjectLinkButton(objName, objId, objType, cssClass = 'npcLinkBtn', isDuplicateName = false, includeTypePrefix = false) {
 
 	let page = 'npc.html';
