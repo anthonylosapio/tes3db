@@ -1,5 +1,6 @@
 ﻿namespace tes3db;
 
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -14,7 +15,7 @@ public interface IQueryService
 {
  Task<object> BuildQueryAsync(string table, QueryObject qo, CancellationToken ct = default);
 }
-public class QueryService(ICatalogRepository repo) : IQueryService
+public class QueryService(ICatalogRepository repo, ILogger<QueryService> logger) : IQueryService
 {
     public async Task<object> BuildQueryAsync(string tableName, QueryObject qo, CancellationToken ct = default)
     {
@@ -34,11 +35,20 @@ public class QueryService(ICatalogRepository repo) : IQueryService
         //var queryBuilder = new QueryBuilder(table, qo);
         //var query = queryBuilder.BuildQuery();
         //var parameters = queryBuilder.GetParameters();
-        //var result = await repo.QueryToDictionaryAsync(query, parameters, ct);
+        
 
         string query = $"SELECT {clauses[0]} FROM {table} {whereClause} {clauses[1]}";
-        Debug.WriteLine(query);
-        return query;
+        logger.LogInformation($"Query: {query}");
+        var parameters = new List<CatalogRepository.QueryParameter>();
+        var data = await repo.QueryToDictionaryAsync(query, parameters, ct);
+
+        var result = new
+        {
+            type = table,
+            data = data
+        };
+
+        return result;
     }
 
     private string[] BuildClauses(SelectionObject selections, string table) { 
@@ -180,53 +190,48 @@ public class QueryService(ICatalogRepository repo) : IQueryService
                 AddCondition(conditions, "specialization", filters.Specialization?.ToList(), ConstantsObject.SPECIALIZATION);
                 AddCondition(conditions, "attribute1", filters.Attributes?.ToList(), ConstantsObject.ATTRIBUTES);
                 AddCondition(conditions, "attribute2", filters.Attributes?.ToList(), ConstantsObject.ATTRIBUTES);
-//                AddAnyInAnyColumn(conditions, ClassSkillColumns, filters.Skills?.ToList(), ConstantsObject.SKILLS, nameof(filters.Skills));
+                AddLikeAnyCondition(conditions, "services", filters.Services?.ToList(), ConstantsObject.SERVICES);
                 AddFlagCondition(conditions, "data_flags", filters.IsPlayable?.ToList(), ConstantsObject.PLAYABLE_FLAG, "PLAYABLE");
                 break;
 
-                //case "race":
-                //    AddFlag(conditions, "data_flags", filters.IsPlayable, _allowed.IsPlayable, "PLAYABLE", nameof(filters.IsPlayable));
-                //    AddFlag(conditions, "data_flags", filters.IsBeastRace, _allowed.IsBeastRace, "BEAST_RACE", nameof(filters.IsBeastRace));
-                //    break;
+            case "clothing":
+                AddCondition(conditions, "clothing_type", filters.ClothingType?.ToList(), ConstantsObject.CLOTHING_TYPE);
+                break;
 
-                //case "faction":
-                //    AddNotIn(conditions, "favored_attribute1", filters.Attributes, _allowed.Attributes, nameof(filters.Attributes));
-                //    AddNotIn(conditions, "favored_attribute2", filters.Attributes, _allowed.Attributes, nameof(filters.Attributes));
-                //    break;
+            case "creature":
+                AddCondition(conditions, "creature_type", filters.CreatureType?.ToList(), ConstantsObject.CREATURE_TYPE);
+                AddLikeAnyCondition(conditions, "services", filters.Services?.ToList(), ConstantsObject.SERVICES);
+                break;
 
-                //case "skill":
-                //    AddNotIn(conditions, "specialization", filters.Specialization, _allowed.Specialization, nameof(filters.Specialization));
-                //    break;
+            case "faction":
+                AddMultiColCondition(conditions, ConstantsObject.FactionAttributeCols, filters.Attributes?.ToList(), ConstantsObject.ATTRIBUTES);
+                break;
 
-                //case "clothing":
-                //    AddNotIn(conditions, "clothing_type", filters.ClothingType, _allowed.ClothingType, nameof(filters.ClothingType));
-                //    break;
+            case "ingredient":
+                AddJsonPropertyValueInCondition(conditions, "effects", "skill", filters.Skills?.ToList(), ConstantsObject.SKILLS);
+                AddJsonPropertyValueInCondition(conditions, "effects", "attribute", filters.Attributes?.ToList(), ConstantsObject.ATTRIBUTES);
+                AddJsonPropertyValueInCondition(conditions, "effects", "magic_effect", filters.MagicEffect?.ToList(), allowedEffect);
+                break;
 
-                //case "weapon":
-                //    AddNotIn(conditions, "weapon_type", filters.WeaponType, _allowed.WeaponType, nameof(filters.WeaponType));
-                //    break;
+            case "magiceffect":
+                AddCondition(conditions, "school", filters.MagicSchool?.ToList(), ConstantsObject.MAGIC_SCHOOL);
+                break;
 
-                //case "creature":
-                //    AddNotIn(conditions, "creature_type", filters.CreatureType, _allowed.CreatureType, nameof(filters.CreatureType));
-                //    AddLikeAnyChecked(conditions, "services", filters.Services, _allowed.Services, nameof(filters.Services));
-                //    break;
+            case "race":
+                AddFlagCondition(conditions, "data_flags", filters.IsPlayable?.ToList(), ConstantsObject.PLAYABLE_FLAG, "PLAYABLE");
+                AddFlagCondition(conditions, "data_flags", filters.IsBeastRace?.ToList(), ConstantsObject.BEAST_RACE_FLAG, "BEAST_RACE");
+                break;
 
-                //case "spell":
-                //    AddNotIn(conditions, "spell_type", filters.SpellType, _allowed.SpellType, nameof(filters.SpellType));
-                //    AddJsonFieldAnyChecked(conditions, "effects", "skill", filters.Skills, _allowed.Skills, nameof(filters.Skills));
-                //    AddJsonFieldAnyChecked(conditions, "effects", "attribute", filters.Attributes, _allowed.Attributes, nameof(filters.Attributes));
-                //    AddJsonEffectAnyChecked(conditions, "effects", filters.MagicEffect, _allowed.MagicEffect, nameof(filters.MagicEffect));
-                //    break;
+            case "spell":
+                AddCondition(conditions, "spell_type", filters.SpellType?.ToList(), ConstantsObject.SPELL_TYPE);
+                AddJsonPropertyValueInCondition(conditions, "effects", "skill", filters.Skills?.ToList(), ConstantsObject.SKILLS);
+                AddJsonPropertyValueInCondition(conditions, "effects", "attribute", filters.Attributes?.ToList(), ConstantsObject.ATTRIBUTES);
+                AddJsonPropertyValueInCondition(conditions, "effects", "magic_effect", filters.MagicEffect?.ToList(), allowedEffect);
+                break;
 
-                //case "magiceffect":
-                //    AddNotIn(conditions, "school", filters.MagicSchool, _allowed.MagicSchool, nameof(filters.MagicSchool));
-                //    break;
-
-                //case "ingredient":
-                //    AddJsonArrayAnyChecked(conditions, "skills", filters.Skills, _allowed.Skills, nameof(filters.Skills));
-                //    AddJsonArrayAnyChecked(conditions, "attributes", filters.Attributes, _allowed.Attributes, nameof(filters.Attributes));
-                //    AddJsonEffectAnyChecked(conditions, "effects", filters.MagicEffect, _allowed.MagicEffect, nameof(filters.MagicEffect));
-                //    break;
+            case "weapon":
+                AddCondition(conditions, "weapon_type", filters.WeaponType?.ToList(), ConstantsObject.WEAPON_TYPE);
+                break;
         }
 
         IReadOnlyList<string> allowedExpansion = await repo.GetStringListAsync(SqlQueries.expansion_list_query, ct);
@@ -239,17 +244,34 @@ public class QueryService(ICatalogRepository repo) : IQueryService
     {
         if (values is null || values.Count == 0) return;
         var validValues = values.Where(v => allowedValues.Contains(v)).ToList();
+        if (validValues.Count == 0 || validValues.Count == allowedValues.Count) return;
+        var formattedValues = validValues.Select(v => $"'{v.Replace("'", "''")}'");
+        conditions.Add($"{columnName} IN ({string.Join(", ", formattedValues)}) ");
+    }
+
+    private void AddMultiColCondition(List<string> conditions, List<string> columnNames, List<string>? values, IReadOnlyList<string> allowedValues)
+    {
+        if (values is null || values.Count == 0) return;
+        var validValues = values.Where(v => allowedValues.Contains(v)).ToList();
         if (validValues.Count == 0) return;
         var formattedValues = validValues.Select(v => $"'{v}'");
-        conditions.Add($"{columnName} IN ({string.Join(", ", formattedValues)}) ");
+        var condition = "";
+        int count = 0;
+        foreach(var col in columnNames)
+        {
+            if (count > 0) condition += $" OR ";
+            condition += $"{col} IN ({string.Join(", ", formattedValues)}) ";
+            count++;
+        }
+        conditions.Add(condition);
     }
 
     private void AddLikeAnyCondition(List<string> conditions, string columnName, List<string>? values, IReadOnlyList<string> allowedValues)
     {
         if (values is null || values.Count == 0) return;
         var validValues = values.Where(v => allowedValues.Contains(v)).ToList();
-        if (validValues.Count == 0) return;
-        var likeConditions = validValues.Select(v => $"{columnName} LIKE '%{v}%'");
+        if (validValues.Count == 0 || validValues.Count == allowedValues.Count) return;
+        var likeConditions = validValues.Select(v => $"{columnName} LIKE '%{v.Replace("'", "''")}%'");
         conditions.Add($"({string.Join(" OR ", likeConditions)}) ");
     }
 
@@ -258,7 +280,18 @@ public class QueryService(ICatalogRepository repo) : IQueryService
         if (values is null || values.Count == 0) return;
         var validValues = values.Where(v => allowedValues.Contains(v)).ToList();
         if (validValues.Count == 0) return;
-        var formattedValues = validValues.Select(v => $"'{v}'");
+        if(validValues.Contains("None") && validValues.Count == 1)
+        {
+            conditions.Add($"json_extract({jsonColumnName}, '$.{propertyName}') IS NULL");
+            return;
+        }
+        else if (validValues.Contains("None") && validValues.Count > 1)
+        {
+            validValues.Remove("None");
+            conditions.Add($"(json_extract({jsonColumnName}, '$.{propertyName}') IS NULL OR json_extract({jsonColumnName}, '$.{propertyName}') IN ({string.Join(", ", validValues.Select(v => $"'{v.Replace("'", "''")}'"))}))");
+            return;
+        }
+        var formattedValues = validValues.Select(v => $"'{v.Replace("'", "''")}'");
 
         string condition = $"EXISTS (SELECT 1 FROM json_each({jsonColumnName}) AS x WHERE json_extract(x.value, '$.{propertyName}') IN ({string.Join(", ", formattedValues)}) )";
 

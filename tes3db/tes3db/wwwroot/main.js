@@ -185,6 +185,12 @@ function loadData(data, btn) {
 	//clear out any existing children
 	container.innerHTML = '';
 
+	if (!obj?.data?.length) {
+		container.append(createDiv('No Results Found', null));
+		if (btn) btn.disabled = false;
+		return;
+	}
+
 	try {
 		const dataTable = document.createElement('table');
 		dataTable.classList.add('tableBorder', 'w-100', 'dataTable');
@@ -475,6 +481,8 @@ function getFilters(identifier) {
 
 function changeObjectSelect(s) {
 
+	collapseAllFilters();
+
 	//get the button element, text changed to reflect object type being queried
 	const button = document.getElementById('FindObjectButton');
 
@@ -659,9 +667,9 @@ function changeObjectSelect(s) {
 			IsPlayableAllCheckBox.disabled = false;
 			IsPlayableHeader.classList.remove('d-none');
 
-			SkillsCheckBoxes.forEach(cb => cb.disabled = false);
-			SkillsAllCheckBox.disabled = false;
-			SkillsHeader.classList.remove('d-none');
+			ServicesCheckBoxes.forEach(cb => cb.disabled = false);
+			ServicesAllCheckBox.disabled = false;
+			ServicesHeader.classList.remove('d-none');
 
 			AttributesCheckBoxes.forEach(cb => cb.disabled = false);
 			AttributesAllCheckBox.disabled = false;
@@ -684,6 +692,10 @@ function changeObjectSelect(s) {
 			CreatureTypeCheckBoxes.forEach(cb => cb.disabled = false);
 			CreatureTypeAllCheckBox.disabled = false;
 			CreatureTypeHeader.classList.remove('d-none');
+
+			ServicesCheckBoxes.forEach(cb => cb.disabled = false);
+			ServicesAllCheckBox.disabled = false;
+			ServicesHeader.classList.remove('d-none');
 			break;
 
 		case "factions":
@@ -840,22 +852,42 @@ function buildCollapseAllButton(container) {
 
 	container.append(button);
 
-	button.addEventListener('click', function (e) {
-		const filterButtons = document.querySelectorAll('.filterBtnCollection');
-		for (const filterButton of filterButtons) {
+	button.addEventListener('click',
 
-			const targetName = filterButton.dataset.toggle_target;
-			const target = document.getElementById(targetName);
-			target.classList.add('collapse');
+		// function (e) {
+		// const filterButtons = document.querySelectorAll('.filterBtnCollection');
+		// for (const filterButton of filterButtons) {
 
-			const span = filterButton.querySelector('.PlusMinusSpan');
-			span.textContent = '+';
+		// 	const targetName = filterButton.dataset.toggle_target;
+		// 	const target = document.getElementById(targetName);
+		// 	target.classList.add('collapse');
 
-			filterButton.classList.remove('filterBtnBorder');
-			filterButton.dataset.is_collapsed = 1;
-		};
+		// 	const span = filterButton.querySelector('.PlusMinusSpan');
+		// 	span.textContent = '+';
 
-	});
+		// 	filterButton.classList.remove('filterBtnBorder');
+		// 	filterButton.dataset.is_collapsed = 1;
+		// };
+
+		// }
+		collapseAllFilters()
+	);
+}
+
+function collapseAllFilters() {
+	const filterButtons = document.querySelectorAll('.filterBtnCollection');
+	for (const filterButton of filterButtons) {
+
+		const targetName = filterButton.dataset.toggle_target;
+		const target = document.getElementById(targetName);
+		target.classList.add('collapse');
+
+		const span = filterButton.querySelector('.PlusMinusSpan');
+		span.textContent = '+';
+
+		filterButton.classList.remove('filterBtnBorder');
+		filterButton.dataset.is_collapsed = 1;
+	};
 }
 
 function debounce(fn, delay = 150) {

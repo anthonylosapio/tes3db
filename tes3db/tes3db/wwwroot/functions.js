@@ -30,7 +30,7 @@ async function callServer(url, callback, source = null) {
 }
 
 async function postToServer(action, json, callback, source = null) {
-	//console.log('action:'+action+' data:'+data);
+	console.log('action:'+action+' data:'+json);
 	if (source) {
 		toggleLoadingIndicator(source);
 	}

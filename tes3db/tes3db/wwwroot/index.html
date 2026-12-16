@@ -40,74 +40,78 @@
 <body style="background-color: #1a1008;">
     <div class="container">
         <!-- BEGIN HEADER ROW -->
-        <div class="row g-1 my-1">
-            <div class="col-12 content content-border p-2">
-                <div class="row">
-                    <div class="col-auto" style="color: #6F541D">
-                        <h1><a class="plain-link" href="index.html">tes3db<span class="title-suffix">.com</span></a></h1>
-                    </div>
-                    <div class="col-auto">
-                        <h3>the Morrowind database</h3>
+        <div class="row g-0 my-1">
+            <div class="col-12">
+                <div class="content content-border p-2">
+                    <div class="row">
+                        <div class="col-auto" style="color: #6F541D">
+                            <h1><a class="plain-link" href="index.html">tes3db<span class="title-suffix">.com</span></a></h1>
+                        </div>
+                        <div class="col-auto">
+                            <h3>the Morrowind database</h3>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
         <!-- END HEADER ROW -->
         <!-- BEGIN MENU ROW -->
-        <div class="row g-1 my-1" id="menuRow">
-            <div class="col content-border content">
-                
-                <div class="row justify-content-center align-items-center gx-1">
-                    <div class="col-auto fw-bold">List Top </div>
-                    <div class="col-auto">
-                        <select id="LimitSelectId">
-                            <option value="10">10</option>
-                            <option value="25">25</option>
-                            <option value="50">50</option>
-                            <option value="100">100</option>
-                            <option value="200">200</option>
-                            <option value="500">500</option>
-                        </select>
+        <div class="row g-0 my-1" id="menuRow">
+            <div class="col">
+                <div class="content-border content">
+                    <div class="row justify-content-center align-items-center gx-1">
+                        <div class="col-auto fw-bold">List Top </div>
+                        <div class="col-auto">
+                            <select id="LimitSelectId">
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                                <option value="500">500</option>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <select id="ObjectSelectId"></select>
+                        </div>
+                        <div class="col-auto fw-bold"> Sorted By </div>
+                        <div class="col-auto">
+                            <select class="sort-element" id="NpcSortSelectId"></select>
+                            <select class="d-none sort-element" id="ItemSortSelectId"></select>
+                            <select class="d-none sort-element" id="ToolSortSelectId"></select>
+                            <select class="d-none sort-element" id="ApparatusSortSelectId"></select>
+                            <select class="d-none sort-element" id="ArmorSortSelectId"></select>
+                            <select class="d-none sort-element" id="CreatureSortSelectId"></select>
+                            <select class="d-none sort-element" id="MiscItemSortSelectId"></select>
+                            <select class="d-none sort-element" id="SpellSortSelectId"></select>
+                            <select class="d-none sort-element" id="WeaponSortSelectId"></select>
+                            <select class="d-none sort-element" id="MagicEffectSortSelectId"></select>
+                            <select class="d-none sort-element" id="ClassSortSelectId"></select>
+                            <select class="d-none sort-element" id="FactionSortSelectId"></select>
+                            <select class="d-none sort-element" id="RaceSortSelectId"></select>
+                        </div>
+                        <div class="col-auto">
+                            <select id="AscDescSelectId">
+                                <option value="DESC">Descending</option>
+                                <option value="ASC">Ascending</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-auto">
+                            <button class="btn border w-100 position-relative" style="background-color: #dbac64; font-weight: bold; font-size: 1.1em; margin-top: 2px;" id="FindObjectButton" data-sort_id="NpcSortSelectId">
+                                <span class="btn-text">Find NPCs</span>
+                            </button>
+                        </div>
                     </div>
-                    <div class="col-auto">
-                        <select id="ObjectSelectId"></select>
-                    </div>
-                    <div class="col-auto fw-bold"> Sorted By </div>
-                    <div class="col-auto">
-                        <select class="sort-element" id="NpcSortSelectId"></select>
-                        <select class="d-none sort-element" id="ItemSortSelectId"></select>
-                        <select class="d-none sort-element" id="ToolSortSelectId"></select>
-                        <select class="d-none sort-element" id="ApparatusSortSelectId"></select>
-                        <select class="d-none sort-element" id="ArmorSortSelectId"></select>
-                        <select class="d-none sort-element" id="CreatureSortSelectId"></select>
-                        <select class="d-none sort-element" id="MiscItemSortSelectId"></select>
-                        <select class="d-none sort-element" id="SpellSortSelectId"></select>
-                        <select class="d-none sort-element" id="WeaponSortSelectId"></select>
-                        <select class="d-none sort-element" id="MagicEffectSortSelectId"></select>
-                        <select class="d-none sort-element" id="ClassSortSelectId"></select>
-                        <select class="d-none sort-element" id="FactionSortSelectId"></select>
-                        <select class="d-none sort-element" id="RaceSortSelectId"></select>
-                    </div>
-                    <div class="col-auto">
-                        <select id="AscDescSelectId">
-                            <option value="DESC">Descending</option>
-                            <option value="ASC">Ascending</option>
-                        </select>
-                    </div>
-                    <div class="col-sm-auto">
-                        <button class="btn border w-100 position-relative" style="background-color: #dbac64; font-weight: bold; font-size: 1.1em; margin-top: 2px;" id="FindObjectButton" data-sort_id="NpcSortSelectId">
-                            <span class="btn-text">Find NPCs</span>
-                        </button>
-                    </div>
-                </div>
 
-                <div class="row justify-content-center align-items-center" id="FilterContainerId">
-                    <div class="col-auto fw-bold">
-                        Filters
+                    <div class="row justify-content-center align-items-center" id="FilterContainerId">
+                        <div class="col-auto fw-bold">
+                            Filters
+                        </div>
                     </div>
-                </div>
-                <div class="row justify-content-center" id="collapsibleFilterContainer">
-                </div>
+                    <div class="row justify-content-center" id="collapsibleFilterContainer">
+                    </div>
+                </div>   
+
             </div>
         </div>
         <!-- END MENU ROW -->

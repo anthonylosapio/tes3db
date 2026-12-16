@@ -80,7 +80,7 @@ public class FiltersObject
 
 public class ConstantsObject
 {
-    public static string[] GENDERS = ["FEMALE", "MALE"];
+    public static string[] GENDERS = ["Female", "Male"];
 
     public static string[] SERVICES = [
         "BARTERS_WEAPONS",
@@ -184,15 +184,16 @@ public class ConstantsObject
         "Sneak", 
         "Spear", 
         "Speechcraft", 
-        "Unarmored"];
+        "Unarmored",
+        "None"];
 
-    public static string[] ATTRIBUTES = ["Strength", "Intelligence", "Willpower", "Speed", "Agility", "Endurance", "Personality"];
+    public static string[] ATTRIBUTES = ["Strength", "Intelligence", "Willpower", "Speed", "Agility", "Endurance", "Personality", "None"];
 
     public static string[] SPECIALIZATION = ["Stealth", "Magic", "Combat"];
 
     public static string[] PLAYABLE_FLAG = ["PLAYABLE", "Non-Playable"];
 
-    public static string[] BEAST_RACE_FLAG = ["Beast Race", "Non-Beast Race"];
+    public static string[] BEAST_RACE_FLAG = ["BEAST_RACE", "Non-Beast Race"];
 
     //SEARCH_OBJECTS populates the values in the Top X Search Dropdown
     public static string[] SEARCH_OBJECTS = [
@@ -333,6 +334,8 @@ public class ConstantsObject
         "minor5"];
 
     public static string[] FACTION_SORTBY = ["favored_attribute1", "favored_attribute2", "expansion"];
+
+    public static List<string> FactionAttributeCols = new List<string> { "favored_attribute1", "favored_attribute2" };
 
     public static string[] RACE_SORTBY = [
         "female_height", 
