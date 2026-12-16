@@ -11,6 +11,12 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 public static class SqlQueries
 {
+	public const string table_name_query = @"
+		SELECT name
+		FROM sqlite_master
+		WHERE type = 'table'
+		  AND name NOT LIKE 'sqlite_%'
+		ORDER BY name;";
 	/// <summary>
 	/// Used to populate the search trie with id, name, and type of all searchable objects
 	/// </summary>
@@ -137,6 +143,7 @@ public static class SqlQueries
     /// Returns meta data about the game files used to populate the database
     /// </summary>
     public const string header_query = "SELECT `expansion`, `author`, `description` FROM `header`;";
+
     #region Item List Queries
     public const string expansion_list_query = "SELECT DISTINCT `expansion` FROM `header`";
 
@@ -149,12 +156,14 @@ public static class SqlQueries
 	public const string magic_effect_list_query = "SELECT DISTINCT `id` FROM `magiceffect` ORDER BY `id` ASC";
 	
 	public const string location_list_query = "SELECT DISTINCT `expansion`, `location` FROM `npc` ORDER BY `expansion`, `location`";
+
+	public const string location_flat_query = @"SELECT DISTINCT location FROM npc";
     #endregion
 
     #region Item Inventory Queries
     /* Queries that find objects (npcs, creatures, cells, etc) that hold a specific item */
     public const string npc_inventory_query = """
-		SELECT 
+		SELECT
 			n.id, 
 			n.name, 
 			n.expansion, 
@@ -230,6 +239,7 @@ public static class SqlQueries
 	public const string repairitem_query = @"SELECT * FROM repairitem WHERE id = @id";
 	public const string skill_query = @"SELECT * FROM skill WHERE id = @id";
 	public const string spell_query = @"SELECT * FROM spell WHERE id = @id";
+	public const string weapon_query = @"SELECT w.*, e.effects, e.enchant_type, e.cost, e.max_charge FROM weapon AS w LEFT JOIN enchanting AS e ON e.id = w.enchanting WHERE w.id = @id";
 
     #endregion Item Queries
 
@@ -564,6 +574,8 @@ public static class SqlQueries
 			LEFT JOIN npc ON npc.id = m.owner
 		WHERE reference_id = @id
 		";
+
+    #region Dialogue & Topic Queries
     /// <summary>
     /// Parameters @speakerId, @speakerId2, @speakerId3 should all be passed the same value
     /// </summary>
@@ -626,5 +638,73 @@ public static class SqlQueries
 			disposition, speaker_rank, speaker_sex, player_rank, quest_state
 		FROM ordered_list
 		ORDER BY dialogue_type, chain_start, position DESC; ";
+
+    public const string dialogue_topic_query = @"
+		WITH RECURSIVE ordered_list AS (
+			SELECT
+				id,
+				prev_id,
+				next_id,
+				text,
+				dialogue_type,
+				dialogue_topic,
+				dialogue_id,
+				expansion,
+				speaker_id,
+				speaker_race,
+				speaker_class,
+				speaker_faction,
+				speaker_cell,
+				player_faction,
+				disposition,
+				speaker_rank,
+				speaker_sex,
+				player_rank,
+				quest_state,
+				id AS chain_start,
+				1 AS position
+			FROM dialogueinfo
+			WHERE
+				dialogue_topic = @id1
+				AND id NOT IN (
+					SELECT next_id FROM dialogueinfo WHERE next_id IS NOT NULL
+					AND dialogue_topic = @id2
+				)
+			UNION ALL
+
+			SELECT
+				d.id,
+				d.prev_id,
+				d.next_id,
+				d.text,
+				d.dialogue_type,
+				d.dialogue_topic,
+				d.dialogue_id,
+				d.expansion,
+				d.speaker_id,
+				d.speaker_race,
+				d.speaker_class,
+				d.speaker_faction,
+				d.speaker_cell,
+				d.player_faction,
+				d.disposition,
+				d.speaker_rank,
+				d.speaker_sex,
+				d.player_rank,
+				d.quest_state,
+				ol.chain_start,
+				ol.position + 1
+			FROM
+				dialogueinfo d
+				JOIN ordered_list ol ON d.id = ol.next_id
+			WHERE d.dialogue_topic = @id3
+		)
+		SELECT DISTINCT dialogue_topic, dialogue_type, expansion, speaker_id, speaker_race, speaker_class, speaker_faction, speaker_cell, player_faction,
+						disposition, speaker_rank, speaker_sex, player_rank, quest_state, text
+		FROM ordered_list
+		ORDER BY expansion, speaker_id, speaker_race, chain_start, speaker_class, speaker_faction, speaker_cell, player_faction, position DESC
+		";
+
+    #endregion
 }
 

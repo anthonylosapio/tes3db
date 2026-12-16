@@ -1,36 +1,42 @@
 ﻿namespace tes3db;
 
+public class QueryObject {
+    public SelectionObject Selections { get; set; } = new SelectionObject();
+    public FilterObject Filters { get; set; } = new FilterObject();
+    public class SelectionObject
+    {
+        public string? Sort { get; set; }
+        public string? Limit { get; set; }
+        public string? Order { get; set; }
+    }
+    public class FilterObject
+    {
+        public string[]? Races { get; set; }
+        public string[]? Classes { get; set; }
+        public string[]? Factions { get; set; }
+        public string[]? Genders { get; set; }
+        public string[]? Expansions { get; set; }
+        public string[]? Locations { get; set; }
+        public string[]? Services { get; set; }
+        public string[]? ClothingType { get; set; }
+        public string[]? ArmorType { get; set; }
+        public string[]? WeaponType { get; set; }
+        public string[]? SpellType { get; set; }
+        public string[]? CreatureType { get; set; }
+        public string[]? ApparatusType { get; set; }
+        public string[]? MagicEffect { get; set; }
+        public string[]? MagicSchool { get; set; }
+        public string[]? Skills { get; set; }
+        public string[]? Attributes { get; set; }
+        public string[]? Specialization { get; set; }
+        public string[]? IsPlayable { get; set; }
+        public string[]? IsBeastRace { get; set; }
+    }
+}
 public class InterfaceObject {
-
-    public string[] GroupBy { get; set; } = ConstantsObject.GROUPBY;
-    public string[] Agg { get; set; } = ConstantsObject.AGG_FUNCTION;
     public string[] Objects { get; set; } = ConstantsObject.SEARCH_OBJECTS;
     public FiltersObject Filters { get; set; } = new FiltersObject();
     public SortsObject Sorts { get; set; } = new SortsObject();
-
-    public class FiltersObject
-    {
-        public IReadOnlyList<string>? Race { get; set; }
-        public IReadOnlyList<string>? Class { get; set; }
-        public IReadOnlyList<string>? Faction { get; set; }
-        public string[] Gender { get; set; } = ConstantsObject.GENDERS;
-        public IReadOnlyList<string>? Expansion { get; set; }
-        public IReadOnlyDictionary<string, IReadOnlyList<string>>? Location { get; set; }
-        public string[] Services { get; set; } = ConstantsObject.SERVICES;
-        public string[] ClothingType { get; set; } = ConstantsObject.CLOTHING_TYPE;
-        public string[] ArmorType { get; set; } = ConstantsObject.ARMOR_TYPE;
-        public string[] WeaponType { get; set; } = ConstantsObject.WEAPON_TYPE;
-        public string[] SpellType { get; set; } = ConstantsObject.SPELL_TYPE;
-        public string[] CreatureType { get; set; } = ConstantsObject.CREATURE_TYPE;
-        public string[] ApparatusType { get; set; } = ConstantsObject.APPARATUS_TYPE;
-        public IReadOnlyList<string>? MagicEffect { get; set; }
-        public string[] MagicSchool { get; set; } = ConstantsObject.MAGIC_SCHOOL;
-        public string[] Skills { get; set; } = ConstantsObject.SKILLS;
-        public string[] Attributes { get; set; } = ConstantsObject.ATTRIBUTES;
-        public string[] Specialization { get; set; } = ConstantsObject.SPECIALIZATION;
-        public string[] IsPlayable { get; set; } = ConstantsObject.PLAYABLE_FLAG;
-        public string[] IsBeastRace { get; set; } = ConstantsObject.BEAST_RACE_FLAG;
-    }
     public class SortsObject
     {
         public string[] SortBy { get; set; } = ConstantsObject.SORTBY;
@@ -48,10 +54,33 @@ public class InterfaceObject {
         public string[] RaceSort { get; set; } = ConstantsObject.RACE_SORTBY;
     }
 }
+public class FiltersObject
+{
+    public IReadOnlyList<string>? Race { get; set; }
+    public IReadOnlyList<string>? Class { get; set; }
+    public IReadOnlyList<string>? Faction { get; set; }
+    public string[] Gender { get; set; } = ConstantsObject.GENDERS;
+    public IReadOnlyList<string>? Expansion { get; set; }
+    public IReadOnlyDictionary<string, IReadOnlyList<string>>? Location { get; set; }
+    public string[] Services { get; set; } = ConstantsObject.SERVICES;
+    public string[] ClothingType { get; set; } = ConstantsObject.CLOTHING_TYPE;
+    public string[] ArmorType { get; set; } = ConstantsObject.ARMOR_TYPE;
+    public string[] WeaponType { get; set; } = ConstantsObject.WEAPON_TYPE;
+    public string[] SpellType { get; set; } = ConstantsObject.SPELL_TYPE;
+    public string[] CreatureType { get; set; } = ConstantsObject.CREATURE_TYPE;
+    public string[] ApparatusType { get; set; } = ConstantsObject.APPARATUS_TYPE;
+    public IReadOnlyList<string>? MagicEffect { get; set; }
+    public string[] MagicSchool { get; set; } = ConstantsObject.MAGIC_SCHOOL;
+    public string[] Skills { get; set; } = ConstantsObject.SKILLS;
+    public string[] Attributes { get; set; } = ConstantsObject.ATTRIBUTES;
+    public string[] Specialization { get; set; } = ConstantsObject.SPECIALIZATION;
+    public string[] IsPlayable { get; set; } = ConstantsObject.PLAYABLE_FLAG;
+    public string[] IsBeastRace { get; set; } = ConstantsObject.BEAST_RACE_FLAG;
+}
 
 public class ConstantsObject
 {
-    public static string[] GENDERS = ["FEMALE", "MALE"];
+    public static string[] GENDERS = ["Female", "Male"];
 
     public static string[] SERVICES = [
         "BARTERS_WEAPONS",
@@ -76,10 +105,6 @@ public class ConstantsObject
         ];
 
     //DROP DOWN MENU CONSTANTS
-    public static string[] GROUPBY = ["class", "faction", "race", "gender", "expansion", "location"];
-
-    public static string[] AGG_FUNCTION = ["AVG", "SUM", "MIN", "MAX", "COUNT"];
-
     public static string[] LIMITS = ["10", "25", "50", "100", "200", "500"];
 
     public static string[] SORTBY = ["level",
@@ -159,15 +184,16 @@ public class ConstantsObject
         "Sneak", 
         "Spear", 
         "Speechcraft", 
-        "Unarmored"];
+        "Unarmored",
+        "None"];
 
-    public static string[] ATTRIBUTES = ["Strength", "Intelligence", "Willpower", "Speed", "Agility", "Endurance", "Personality"];
+    public static string[] ATTRIBUTES = ["Strength", "Intelligence", "Willpower", "Speed", "Agility", "Endurance", "Personality", "None"];
 
     public static string[] SPECIALIZATION = ["Stealth", "Magic", "Combat"];
 
-    public static string[] PLAYABLE_FLAG = ["Playable", "Non-Playable"];
+    public static string[] PLAYABLE_FLAG = ["PLAYABLE", "Non-Playable"];
 
-    public static string[] BEAST_RACE_FLAG = ["Beast Race", "Non-Beast Race"];
+    public static string[] BEAST_RACE_FLAG = ["BEAST_RACE", "Non-Beast Race"];
 
     //SEARCH_OBJECTS populates the values in the Top X Search Dropdown
     public static string[] SEARCH_OBJECTS = [
@@ -308,6 +334,8 @@ public class ConstantsObject
         "minor5"];
 
     public static string[] FACTION_SORTBY = ["favored_attribute1", "favored_attribute2", "expansion"];
+
+    public static List<string> FactionAttributeCols = new List<string> { "favored_attribute1", "favored_attribute2" };
 
     public static string[] RACE_SORTBY = [
         "female_height", 

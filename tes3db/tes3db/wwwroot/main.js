@@ -8,17 +8,13 @@ function start() {
 	callServer("/api/interface", function (json) {
 
 		const data = JSON.parse(json);
-		console.log(data);
+//		console.log(data);
 
 		buildInterface(data);
 
 		const s = { value: 'npcs' };
 		changeObjectSelect(s);
 		
-
-		
-		const queryCountId = document.getElementById('queryCountId');
-		if (data.Count && queryCountId) queryCountId.textContent = data.Count.Total
 	});
 
 	callServer("/api/header", function (json) {
@@ -29,21 +25,10 @@ function start() {
 		}
 	});
 
-	// callServer("Posts", "", function (data) {
-	// 	buildUpdatePosts(data)
-	// });
-
-	// callServer("TopList", "", function (data) {
-	// 	//console.log(data);
-	// 	buildTopList(data)
-	// });
-
 	//assign functions
-	const getDataButton = document.getElementById('getDataButton');
-	if (getDataButton) getDataButton.addEventListener('click', () => fetchData(getDataButton));
 
-	const listNPCsButton = document.getElementById('listNPCsButton');
-	if (listNPCsButton) listNPCsButton.addEventListener('click', () => fetchNPCList(listNPCsButton));
+	const FindObjectButton = document.getElementById('FindObjectButton');
+	if (FindObjectButton) FindObjectButton.addEventListener('click', () => fetchObjectList(FindObjectButton));
 
 	const ObjectSelect = document.getElementById('ObjectSelectId');
 	if (ObjectSelect) ObjectSelect.addEventListener('change', () => changeObjectSelect(ObjectSelect));
@@ -98,101 +83,65 @@ function start() {
 
 }
 
-function fetchData(btn) {
-
-	const container = document.getElementById('ResultsDiv');
-	container.innerHTML = '';
-	const spinner = buildSpinner();
-	container.append(spinner);
-
-	const text = btn.querySelector('.btn-text');
-	btn.disabled = true;
-
-	const filters = getSelections();
-
-	const aggValue = document.getElementById('AggSelectId').value;
-	const sortValue = document.getElementById('SortBySelectId').value;
-	const groupValue = document.getElementById('GroupBySelectId').value;
-	const minValue = document.getElementById('minNpcSelectId').value;
-
-	const selections = {
-		agg: aggValue,
-		sort: sortValue,
-		group: groupValue,
-		limit: '100',
-		min: minValue,
-		order: 'DESC',
-	};
-
-	const obj = {
-		selections: selections,
-		filters: filters
-	};
-
-	const json = JSON.stringify(obj);
-
-	callServer("Query", json, function (data) { loadData(data, btn) });
-}
-
-function fetchNPCList(btn) {
+function fetchObjectList(btn) {
 
 	const ObjectSelected = document.getElementById('ObjectSelectId').value;
 	let action = 'List';
 	let table = 'npc'
 	switch (ObjectSelected) {
 		case 'npcs':
-			action = 'List';
+			action = 'npc';
 			break;
 		case 'alchemy':
-			action = 'ListAlchemy';
+			action = 'alchemy';
 			break;
 		case 'apparatuses':
-			action = 'ListApparatuses';
+			action = 'apparatus';
 			break;
 		case 'armors':
-			action = 'ListArmors';
+			action = 'armor';
 			break;
 		case 'books':
-			action = 'ListBooks';
+			action = 'book';
 			break;
 		case 'classes':
-			action = 'ListClasses';
+			action = 'class';
 			break;
 		case 'clothing':
-			action = 'ListClothing';
+			action = 'clothing';
 			break;
 		case 'creatures':
-			action = 'ListCreatures';
+			action = 'creature';
 			break;
 		case 'factions':
-			action = 'ListFactions';
+			action = 'faction';
 			break;
 		case 'ingredients':
-			action = 'ListIngredients';
+			action = 'ingredient';
 			break;
 		case 'lockpicks':
-			action = 'ListLockpicks';
+			action = 'lockpick';
 			break;
 		case 'magiceffects':
-			action = 'ListMagicEffects';
+			action = 'magiceffect';
 			break;
 		case 'miscitems':
-			action = 'ListMiscItems';
+			action = 'miscitem';
 			break;
 		case 'probes':
-			action = 'ListProbes';
+			action = 'probe';
 			break;
 		case 'races':
-			action = 'ListRaces';
+			action = 'race';
 			break;
 		case 'repairitems':
-			action = 'ListRepairItems';
+			action = 'repairitem';
 			break;
 		case 'spells':
-			action = 'ListSpells';
+			action = 'spell';
 			break;
 		case 'weapons':
-			action = 'ListWeapons';
+			action = 'weapon';
 			break;
 	}
 
@@ -206,38 +155,41 @@ function fetchNPCList(btn) {
 	const sortId = btn.dataset.sort_id;
 	const filters = getSelections();
 
-	const limitValue = document.getElementById('NpcLimitSelectId').value;
+	const limitValue = document.getElementById('LimitSelectId').value;
 	const sortValue = document.getElementById(sortId).value;
 	const sortOrder = document.getElementById('AscDescSelectId').value;
 
 	const selections = {
-		agg: '',
-		sort: sortValue,
-		group: '',
-		limit: limitValue,
-		min: '',
-		order: sortOrder,
+		Sort: sortValue,
+		Limit: limitValue,
+		Order: sortOrder,
 	};
 
 	const obj = {
-		selections: selections,
-		filters: filters
+		Selections: selections,
+		Filters: filters
 	};
 
 	const json = JSON.stringify(obj);
 
-	//console.log(json);
+//	console.log(json);
 
-	callServer(action, json, function (data) { loadData(data, btn) });
+	postToServer(action, json, function (data) { loadData(data, btn) });
 }
 
 function loadData(data, btn) {
 	//console.log(data);
-	const obj = JSON.parse(data);
+	const obj = data;// JSON.parse(data);
 
 	const container = document.getElementById('ResultsDiv');
 	//clear out any existing children
 	container.innerHTML = '';
+
+	if (!obj?.data?.length) {
+		container.append(createDiv('No Results Found', null));
+		if (btn) btn.disabled = false;
+		return;
+	}
 
 	try {
 		const dataTable = document.createElement('table');
@@ -311,13 +263,6 @@ function buildInterface(obj) {
 
 	//console.log(JSON.stringify(obj['Filters']));
 
-	//Populate the Select Box options for Run Query function
-	generateOptions(obj['GroupBy'], 'GroupBySelectId', 0);
-	generateOptions(obj['Agg'], 'AggSelectId', 0);
-	generateOptions(obj['Sorts']['SortBy'], 'SortBySelectId', 0);
-
-
-	//Create select boxes & populate the options for Find Npc function
 	generateOptions(obj['Objects'], 'ObjectSelectId', 0);
 
 	generateOptions(obj['Sorts']['ClassSort'], 'ClassSortSelectId', 0);
@@ -465,7 +410,6 @@ function buildCheckBoxes(obj, container, group, parentKey, class2 = '') {
 
 }
 
-
 /* Reading Filters & Selections */
 
 function getSelections() {
@@ -493,26 +437,26 @@ function getSelections() {
 	const LOCATIONS = getFilters('.LocationCheckBox');
 
 	const obj = {
-		"RACES": RACES,
-		"CLASSES": CLASSES,
-		"FACTIONS": FACTIONS,
-		"GENDERS": GENDERS,
-		"EXPANSIONS": EXPANSIONS,
-		"LOCATIONS": LOCATIONS,
-		"SERVICES": SERVICES,
-		"APPARATUS_TYPE": APPARATUS_TYPE,
-		"ARMOR_TYPE": ARMOR_TYPE,
-		"CLOTHING_TYPE": CLOTHING_TYPE,
-		"CREATURE_TYPE": CREATURE_TYPE,
-		"SPELL_TYPE": SPELL_TYPE,
-		"WEAPON_TYPE": WEAPON_TYPE,
-		"MAGIC_SCHOOL": MAGIC_SCHOOL,
-		"MAGIC_EFFECT": MAGIC_EFFECT,
-		"SKILLS": SKILLS,
-		"ATTRIBUTES": ATTRIBUTES,
-		"SPECIALIZATION": SPECIALIZATION,
-		"PLAYABLE_FLAG": IS_PLAYABLE,
-		"BEAST_RACE_FLAG": IS_BEAST_RACE,
+		"Races": RACES,
+		"Classes": CLASSES,
+		"Factions": FACTIONS,
+		"Genders": GENDERS,
+		"Expansions": EXPANSIONS,
+		"Locations": LOCATIONS,
+		"Services": SERVICES,
+		"ApparatusType": APPARATUS_TYPE,
+		"ArmorType": ARMOR_TYPE,
+		"ClothingType": CLOTHING_TYPE,
+		"CreatureType": CREATURE_TYPE,
+		"SpellType": SPELL_TYPE,
+		"WeaponType": WEAPON_TYPE,
+		"MagicSchool": MAGIC_SCHOOL,
+		"MagicEffect": MAGIC_EFFECT,
+		"Skills": SKILLS,
+		"Attributes": ATTRIBUTES,
+		"Specialization": SPECIALIZATION,
+		"IsPlayable": IS_PLAYABLE,
+		"IsBeastRace": IS_BEAST_RACE,
 	};
 
 	return obj;
@@ -526,7 +470,7 @@ function getFilters(identifier) {
 
 	checkBoxes.forEach(checkbox => {
 
-		if (!checkbox.checked) {
+		if (checkbox.checked) {
 			objArray.push(checkbox.value);
 		}
 	});
@@ -537,8 +481,10 @@ function getFilters(identifier) {
 
 function changeObjectSelect(s) {
 
+	collapseAllFilters();
+
 	//get the button element, text changed to reflect object type being queried
-	const button = document.getElementById('listNPCsButton');
+	const button = document.getElementById('FindObjectButton');
 
 	//get list of all filter headers elements and hide them
 	const filterBtnCollections = document.querySelectorAll('.filterBtnCollection');
@@ -721,9 +667,9 @@ function changeObjectSelect(s) {
 			IsPlayableAllCheckBox.disabled = false;
 			IsPlayableHeader.classList.remove('d-none');
 
-			SkillsCheckBoxes.forEach(cb => cb.disabled = false);
-			SkillsAllCheckBox.disabled = false;
-			SkillsHeader.classList.remove('d-none');
+			ServicesCheckBoxes.forEach(cb => cb.disabled = false);
+			ServicesAllCheckBox.disabled = false;
+			ServicesHeader.classList.remove('d-none');
 
 			AttributesCheckBoxes.forEach(cb => cb.disabled = false);
 			AttributesAllCheckBox.disabled = false;
@@ -746,6 +692,10 @@ function changeObjectSelect(s) {
 			CreatureTypeCheckBoxes.forEach(cb => cb.disabled = false);
 			CreatureTypeAllCheckBox.disabled = false;
 			CreatureTypeHeader.classList.remove('d-none');
+
+			ServicesCheckBoxes.forEach(cb => cb.disabled = false);
+			ServicesAllCheckBox.disabled = false;
+			ServicesHeader.classList.remove('d-none');
 			break;
 
 		case "factions":
@@ -902,22 +852,42 @@ function buildCollapseAllButton(container) {
 
 	container.append(button);
 
-	button.addEventListener('click', function (e) {
-		const filterButtons = document.querySelectorAll('.filterBtnCollection');
-		for (const filterButton of filterButtons) {
+	button.addEventListener('click',
 
-			const targetName = filterButton.dataset.toggle_target;
-			const target = document.getElementById(targetName);
-			target.classList.add('collapse');
+		// function (e) {
+		// const filterButtons = document.querySelectorAll('.filterBtnCollection');
+		// for (const filterButton of filterButtons) {
 
-			const span = filterButton.querySelector('.PlusMinusSpan');
-			span.textContent = '+';
+		// 	const targetName = filterButton.dataset.toggle_target;
+		// 	const target = document.getElementById(targetName);
+		// 	target.classList.add('collapse');
 
-			filterButton.classList.remove('filterBtnBorder');
-			filterButton.dataset.is_collapsed = 1;
-		};
+		// 	const span = filterButton.querySelector('.PlusMinusSpan');
+		// 	span.textContent = '+';
 
-	});
+		// 	filterButton.classList.remove('filterBtnBorder');
+		// 	filterButton.dataset.is_collapsed = 1;
+		// };
+
+		// }
+		collapseAllFilters()
+	);
+}
+
+function collapseAllFilters() {
+	const filterButtons = document.querySelectorAll('.filterBtnCollection');
+	for (const filterButton of filterButtons) {
+
+		const targetName = filterButton.dataset.toggle_target;
+		const target = document.getElementById(targetName);
+		target.classList.add('collapse');
+
+		const span = filterButton.querySelector('.PlusMinusSpan');
+		span.textContent = '+';
+
+		filterButton.classList.remove('filterBtnBorder');
+		filterButton.dataset.is_collapsed = 1;
+	};
 }
 
 function debounce(fn, delay = 150) {
@@ -926,102 +896,6 @@ function debounce(fn, delay = 150) {
 		clearTimeout(timer);
 		timer = setTimeout(() => fn(...args), delay);
 	};
-}
-
-/* Post Update Builder & Button functions */
-function buildUpdatePosts(data) {
-
-	const container = document.getElementById('postContainer');
-
-	const obj = JSON.parse(data);
-	obj.forEach((post, index) => {
-
-		const div = document.createElement('div');
-		div.classList.add('p-2', 'postContainer');
-		if (index > 0) div.classList.add('d-none');
-
-		const row1 = document.createElement('div');
-		row1.classList.add('row');
-
-		const col1 = document.createElement('div');
-		col1.classList.add('col-8', 'postTitleCol');
-		const col2 = document.createElement('div');
-		col2.classList.add('col-4', 'postDateCol');
-
-		row1.append(col1, col2);
-
-		const row2 = document.createElement('div');
-		row2.classList.add('row');
-
-		const textCol = document.createElement('div');
-		textCol.classList.add('col');
-
-		row2.append(textCol);
-
-		col1.innerHTML = post.post_title;
-		col2.textContent = post.post_date;
-
-		const p = document.createElement('p');
-		p.innerHTML = post.post_text;
-		textCol.append(p);
-
-		div.append(row1, row2);
-
-		container.append(div);
-
-	});
-}
-
-function pastUpdatesButtonClick(btn) {
-
-	const btnTop = document.getElementById('pastUpdatesButtonTop');
-
-	if (btn.dataset.state == 'show') {
-		document.querySelectorAll('.postContainer').forEach(el => {
-			el.classList.remove('d-none');
-		});
-		btnTop.classList.remove('d-none');
-		document.querySelectorAll('.past-updates-btn').forEach(el => {
-			el.textContent = "hide past updates";
-			el.dataset.state = 'hide';
-		});
-	} else {
-		btnTop.classList.add('d-none');
-		document.querySelectorAll('.postContainer').forEach((el, index) => {
-			if (index != 0) el.classList.add('d-none');
-		});
-
-		document.querySelectorAll('.past-updates-btn').forEach(el => {
-			el.textContent = 'show past updates';
-			el.dataset.state = 'show';
-		});
-
-	}
-}
-
-function buildTopList(data) {
-	//console.log(data);
-	const table = document.getElementById('TopListTableId');
-	if (table) {
-		const topListObject = JSON.parse(data);
-
-		topListObject.forEach(row => {
-			const tr = document.createElement('tr');
-
-			const tdLink = document.createElement('td');
-			const button = buildObjectLinkButton(row.name, row.Id, row.Type)
-			tdLink.append(button);
-
-			const tdType = document.createElement('td');
-			tdType.textContent = row.Type;
-
-			const tdViews = document.createElement('td');
-			tdViews.textContent = row.Views;
-
-			tr.append(tdLink, tdType, tdViews);
-			table.append(tr);
-		});
-	}
 }
 
 function buildHeaderTable(table, data) {
