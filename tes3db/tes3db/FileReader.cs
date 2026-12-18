@@ -8,7 +8,7 @@ using static tes3db.Models;
 
 public class FileReader
 {
-    public static void Main(bool verbose, bool noSkip, bool includeColumnHeadings, string prefix, string fileExtension, string outputDirectory, string outputFormat)
+    public static void Main(bool verbose, bool noSkip, bool includeColumnHeadings, string prefix, string fileExtension, string outputDirectory, string outputFormat, string inputPath)
     {
         // filename/table values
         string outputAlchemy = "alchemy";

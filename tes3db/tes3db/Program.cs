@@ -2,6 +2,7 @@
 
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Configuration;
 using System.Diagnostics;
 
 class Program
@@ -10,10 +11,18 @@ class Program
     {
         var sw = Stopwatch.StartNew();
 
-        string dbName = "tes3db.db";
+        var config = new ConfigurationBuilder()
+            .SetBasePath(AppContext.BaseDirectory)
+            .AddIniFile("tes3db.ini", optional: true)
+            .AddEnvironmentVariables(prefix: "TES3DB_")
+            .Build();
+
+        string dbName = config["Database:DatabaseName"] ?? "tes3db.db";
         string outputDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tes3db_sql");
         string dbFilePath = Path.Combine(outputDirectory, dbName);
         if (!Directory.Exists(outputDirectory)) Directory.CreateDirectory(outputDirectory);
+
+        string inputPath = ResolvePath(config["Paths:InputPath"], AppContext.BaseDirectory);
 
         /* Default parameter values */
         string prefix = "";
@@ -46,20 +55,26 @@ class Program
         bool noServe = false;
 
         // --host
-        string host = "127.0.0.1";
+        string host = config["Api:Host"] ?? "127.0.0.1";
 
         // --port
-        int port = 5000;
+        int port = config.GetValue("Api:Port", 5000);
 
         // --no-browser
         //if true, does not open launch web browser when server starts
-        bool noBrowser = false;
+        bool noBrowser = !config.GetValue("Api:OpenBrowser", true);
 
         // Parse command-line arguments
         for (int i = 0; i < args.Length; i++)
         {
             switch (args[i].ToLower())
             {
+                case "--input":
+                case "-i":
+                    if (i + 1 < args.Length)
+                        inputPath = Path.GetFullPath(args[++i]);   // relative to the current directory, as users expect from a flag
+                    break;
+
                 case "--refresh":
                 case "-r":
                     refresh = true;
@@ -126,7 +141,7 @@ class Program
 
         if((!dbExists || outputFormat != "sqlite") || refresh )
         {
-            FileReader.Main(verbose, noSkip, includeColumnHeadings, prefix, fileExtension, outputDirectory, outputFormat);
+            FileReader.Main(verbose, noSkip, includeColumnHeadings, prefix, fileExtension, outputDirectory, outputFormat, inputPath);
         }
 
         //Do specific SQLITE TASKS HERE - create the database if it doesn't exist and run the newly generated import scripts
@@ -222,6 +237,7 @@ class Program
         Console.WriteLine("Usage: tes3db.exe [options]");
         Console.WriteLine();
         Console.WriteLine("Options:");
+        Console.WriteLine("  --input, -i <path>      Path to Morrowind game files");
         Console.WriteLine("  --refresh, -r            Force refresh of sqlite database");
         Console.WriteLine("  --format, -f <type>      Output type: sqlite csv tsv mysql postgres (default: sqlite)");
         Console.WriteLine("  --no-headers             Exclude column headers in (csv/tsv only)");
@@ -234,4 +250,12 @@ class Program
         Console.WriteLine("");
         Console.WriteLine("  --help                   Show this help message");
     }
+    // Empty = default. Relative values resolve against the exe folder, not the current directory.
+    static string ResolvePath(string? configured, string defaultPath)
+    {
+        return string.IsNullOrWhiteSpace(configured)
+            ? defaultPath
+            : Path.GetFullPath(Environment.ExpandEnvironmentVariables(configured), AppContext.BaseDirectory);
+    }
+
 }//end of Program
