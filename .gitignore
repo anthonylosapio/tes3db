@@ -45,4 +45,4 @@ Thumbs.db
 .env.local
 
 # Tool Exceptions
-!tes3conv/**/*.exe
+!tes3db/tes3conv/**/*.exe
