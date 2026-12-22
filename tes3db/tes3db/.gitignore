@@ -46,6 +46,3 @@ Thumbs.db
 # Local environment variables
 .env
 .env.local
-
-# Tool Exceptions
-!tes3conv/**/*.exe
